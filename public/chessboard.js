@@ -59,7 +59,7 @@ class ChessBoard {
             const from = this.selectedSquare.dataset.square;
             const to = squareName;
             
-            // Check if this is a valid move
+            // Check if this is a valid move from our validMoves list
             const validMove = this.validMoves.find(m => m.to === to);
             
             if (validMove) {
@@ -74,8 +74,20 @@ class ChessBoard {
                 // Deselect if clicking the same square
                 this.clearSelection();
             } else {
-                // Select new square
-                this.selectSquare(square);
+                // Check if clicking another of our pieces
+                const piece = square.querySelector('.piece');
+                if (piece && piece.dataset.color === (this.orientation === 'white' ? 'w' : 'b')) {
+                    // Select the new piece
+                    this.selectSquare(square);
+                } else {
+                    // Try to move anyway - let server validate
+                    this.onMove({
+                        from: from,
+                        to: to,
+                        promotion: 'q'
+                    });
+                    this.clearSelection();
+                }
             }
         } else {
             // Select the square

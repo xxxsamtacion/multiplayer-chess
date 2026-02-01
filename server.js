@@ -78,6 +78,29 @@ io.on('connection', (socket) => {
     console.log(`Player ${socket.id} joined room ${roomId}`);
   });
 
+  // Get valid moves for a square
+  socket.on('getValidMoves', ({ roomId, square }) => {
+    roomId = roomId.toUpperCase();
+    const room = rooms.get(roomId);
+    
+    if (!room || room.gameOver) return;
+    
+    // Validate it's the player's turn
+    const isWhite = socket.id === room.white;
+    const isBlack = socket.id === room.black;
+    
+    if (room.game.turn() === 'w' && !isWhite) return;
+    if (room.game.turn() === 'b' && !isBlack) return;
+    
+    // Get valid moves for the selected square
+    const moves = room.game.moves({
+      square: square,
+      verbose: true
+    });
+    
+    socket.emit('validMoves', { square, moves });
+  });
+
   // Handle moves
   socket.on('makeMove', ({ roomId, move }) => {
     roomId = roomId.toUpperCase();

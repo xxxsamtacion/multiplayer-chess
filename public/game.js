@@ -235,10 +235,19 @@ function handleSquareClick(square, isSelection = false) {
     
     if (isSelection) {
         // Get valid moves from server
-        // For now, we'll let the server validate all moves
-        // Client-side validation could be added here
+        socket.emit('getValidMoves', {
+            roomId: currentRoom,
+            square: square
+        });
     }
 }
+
+// Handle valid moves from server
+socket.on('validMoves', ({ square, moves }) => {
+    if (board) {
+        board.showValidMoves(moves);
+    }
+});
 
 function updateTurnIndicator(turn) {
     const isWhiteTurn = turn === 'w';
